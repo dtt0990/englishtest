@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Small Talk Listening Test</title>
+
+  <!-- Google Font. The app still works offline with the fallback font. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #17365d;
+      --blue: #24558c;
+      --orange: #ef8d22;
+      --green: #2e7d32;
+      --red: #c62828;
+      --text: #1f2937;
+      --muted: #64748b;
+      --line: #d7e0ea;
+      --page: #f4f7fb;
+      --surface: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--text);
+      font-family: "Inter", Arial, Helvetica, sans-serif;
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      color: white;
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 12px 30px rgba(23, 54, 93, 0.18);
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    header p {
+      margin: 6px 0;
+      opacity: 0.95;
+    }
+
+    .panel {
+      margin-top: 18px;
+      padding: 24px;
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .info {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .info strong {
+      display: block;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .warning {
+      margin: 18px 0;
+      padding: 14px;
+      border: 2px solid var(--red);
+      border-radius: 12px;
+      background: #fff1f2;
+      color: var(--red);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    input[type="text"]:focus {
+      outline: 3px solid rgba(36, 85, 140, 0.15);
+      border-color: var(--blue);
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .primary { background: var(--orange); color: white; }
+    .secondary { background: #e8eef6; color: var(--navy); }
+    .danger { background: #fee2e2; color: var(--red); }
+    .audio { background: var(--navy); color: white; }
+
+    .buttonRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .timer {
+      color: var(--red);
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .progressTrack {
+      height: 10px;
+      margin: 16px 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    .progressBar {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--orange), #ffb347);
+      transition: width 0.2s ease;
+    }
+
+    .topic {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfdff;
+    }
+
+    .topic h2 {
+      margin-top: 0;
+      color: var(--navy);
+    }
+
+    .question {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .questionText {
+      margin: 0 0 10px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .answerInput {
+      max-width: 440px;
+    }
+
+    .valid { color: var(--green); }
+    .invalid { color: var(--red); }
+
+    .score {
+      color: var(--navy);
+      font-size: 42px;
+      font-weight: 800;
+    }
+
+    .stat {
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr 0.7fr;
+      gap: 8px;
+      padding: 11px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .review {
+      margin: 12px 0;
+      padding: 14px;
+      border-left: 5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .review.correct { border-color: var(--green); }
+    .review.incorrect { border-color: var(--red); }
+
+    .errorBox {
+      padding: 14px;
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      background: #fff1f2;
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 12px; }
+      header, .panel { padding: 20px; }
+      .stat { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .noPrint { display: none !important; }
+      body { background: white; }
+      .panel { box-shadow: none; }
+    }
+  </style>
+</head>
+
+<body>
+<main>
+  <header>
+    <h1>Small Talk Listening Test</h1>
+    <p>Five topics</p>
+    <p>Thirty questions</p>
+    <p>One hundred points</p>
+    <p>Thirty minutes</p>
+    <p>Exactly two words for every answer</p>
+  </header>
+
+  <section id="welcomePanel" class="panel">
+    <h2>Test Instructions</h2>
+
+    <div class="grid">
+      <div class="info"><strong>Level</strong>A2 to B1</div>
+      <div class="info"><strong>Voice</strong>American English</div>
+      <div class="info"><strong>Topics</strong>5</div>
+      <div class="info"><strong>Questions</strong>30</div>
+      <div class="info"><strong>Total Score</strong>100 points</div>
+      <div class="info"><strong>Time Limit</strong>30 minutes</div>
+      <div class="info"><strong>Listening Limit</strong>Two plays per recording</div>
+      <div class="info"><strong>Answer Format</strong>Exactly two consecutive words</div>
+    </div>
+
+    <div class="warning">Tuyệt đối không sử dụng tài liệu hoặc các ứng dụng tương đương</div>
+
+    <label for="candidateName">Full Name</label>
+    <input id="candidateName" type="text" autocomplete="name" placeholder="Enter your full name">
+
+    <div class="buttonRow">
+      <button id="testAudioButton" type="button" class="secondary">Test Audio</button>
+      <button id="startButton" type="button" class="primary">Start Test</button>
+    </div>
+
+    <p id="audioStatus" class="muted">
+      Check your speaker or headphones before starting.
+    </p>
+  </section>
+
+  <section id="testPanel" class="panel hidden">
+    <div class="toolbar noPrint">
+      <div>
+        <strong id="candidateDisplay"></strong>
+        <div id="answeredDisplay" class="muted">Answered 0 of 30</div>
+      </div>
+
+      <div>
+        <div id="timerDisplay" class="timer">Time remaining 30:00</div>
+        <button id="submitTopButton" type="button" class="danger">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="progressTrack">
+      <div id="progressBar" class="progressBar"></div>
+    </div>
+
+    <div id="questionContainer"></div>
+
+    <div class="buttonRow noPrint" style="justify-content:center">
+      <button id="submitBottomButton" type="button" class="primary">
+        Submit Test and View Result
+      </button>
+    </div>
+  </section>
+
+  <section id="resultPanel" class="panel hidden">
+    <div class="toolbar">
+      <div>
+        <h2>Test Result</h2>
+        <div id="resultCandidate"></div>
+        <div id="scoreDisplay" class="score"></div>
+        <div id="resultSummary"></div>
+      </div>
+
+      <button id="printButton" type="button" class="secondary noPrint">
+        Print or Save as PDF
+      </button>
+    </div>
+
+    <h3>Performance by Topic</h3>
+    <div id="topicStats"></div>
+
+    <h3>Answer Review</h3>
+    <div id="answerReview"></div>
+  </section>
+
+  <section id="errorPanel" class="panel hidden">
+    <div class="errorBox" id="errorMessage"></div>
+  </section>
+</main>
+
+<script id="testData" type="application/json">[{"title": "Meeting a New Coworker", "script": "Hi, I’m Emma. I don’t think we’ve met before. I recently joined the customer service team. Nice to meet you. I’m Jason, and I work in the sales department. How’s it going so far? Pretty good, thanks. Everyone has been very helpful. That’s good to hear. By the way, are you joining the team lunch today?", "questions": [{"sentence": "I don’t think we’ve ___ ___.", "answer": "met before", "points": 4}, {"sentence": "I recently joined the ___ ___ team.", "answer": "customer service", "points": 3}, {"sentence": "How’s it going ___ ___?", "answer": "so far", "points": 3}, {"sentence": "___ ___, thanks.", "answer": "pretty good", "points": 3}, {"sentence": "That’s ___ ___ hear.", "answer": "good to", "points": 3}, {"sentence": "___ ___ way, are you joining the team lunch today?", "answer": "by the", "points": 4}]}, {"title": "Talking About the Weather", "script": "Good morning, David. It’s really hot today, isn’t it? I heard it might rain this afternoon. I didn’t check the weather forecast this morning. You should bring an umbrella. Last week, I got caught in the rain. Have a good day. Take care.", "questions": [{"sentence": "It’s ___ ___ today, isn’t it?", "answer": "really hot", "points": 4}, {"sentence": "I heard it ___ ___ this afternoon.", "answer": "might rain", "points": 3}, {"sentence": "I didn’t check the ___ ___ this morning.", "answer": "weather forecast", "points": 3}, {"sentence": "You should ___ ___ umbrella.", "answer": "bring an", "points": 3}, {"sentence": "I got ___ ___ the rain.", "answer": "caught in", "points": 3}, {"sentence": "Have a ___ ___.", "answer": "good day", "points": 4}]}, {"title": "Weekend Plans", "script": "Hi, Sarah. Do you have any plans for the weekend? I’m planning to stay home and relax. I might visit my parents. We normally have lunch together. That sounds like a good way to spend the weekend. We haven’t decided yet.", "questions": [{"sentence": "Do you have ___ ___ for the weekend?", "answer": "any plans", "points": 4}, {"sentence": "I’m planning to ___ ___ and relax.", "answer": "stay home", "points": 3}, {"sentence": "I might ___ ___ parents.", "answer": "visit my", "points": 3}, {"sentence": "We normally ___ ___ together.", "answer": "have lunch", "points": 3}, {"sentence": "That sounds like a ___ ___.", "answer": "good way", "points": 3}, {"sentence": "We haven’t ___ ___.", "answer": "decided yet", "points": 4}]}, {"title": "Small Talk During Lunch", "script": "Hi, Kevin. Is this seat available? Yes, of course. Please sit down. What are you having for lunch? Do you usually bring your own lunch? It helps me save money. Sounds like a plan.", "questions": [{"sentence": "Is this ___ ___?", "answer": "seat available", "points": 4}, {"sentence": "Please ___ ___.", "answer": "sit down", "points": 3}, {"sentence": "What are you ___ ___ lunch?", "answer": "having for", "points": 3}, {"sentence": "Do you usually bring ___ ___ lunch?", "answer": "your own", "points": 3}, {"sentence": "It helps me ___ ___.", "answer": "save money", "points": 3}, {"sentence": "Sounds like ___ ___.", "answer": "a plan", "points": 4}]}, {"title": "Small Talk at a Company Event", "script": "Hi, Laura. Are you enjoying the event? It’s nice to meet people from different departments. Which department are you in? How do you like it so far? So far, so good. Thank you. I appreciate it.", "questions": [{"sentence": "Are you ___ ___ event?", "answer": "enjoying the", "points": 3}, {"sentence": "It’s nice to ___ ___ from different departments.", "answer": "meet people", "points": 3}, {"sentence": "Which department are ___ ___?", "answer": "you in", "points": 3}, {"sentence": "How do you ___ ___ so far?", "answer": "like it", "points": 3}, {"sentence": "So far, ___ ___.", "answer": "so good", "points": 4}, {"sentence": "I ___ ___.", "answer": "appreciate it", "points": 4}]}]</script>
+
+<script>
+(() => {
+  "use strict";
+
+  const TOTAL_SECONDS = 30 * 60;
+  const MAX_PLAYS = 2;
+  const AUTOSAVE_KEY = "smallTalkListeningRebuiltAutosaveV1";
+
+  let testData = [];
+  let answers = {};
+  let playCounts = {};
+  let candidateName = "";
+  let secondsLeft = TOTAL_SECONDS;
+  let timerId = null;
+  let testActive = false;
+
+  const elements = {};
+
+  function getElement(id) {
+    const element = document.getElementById(id);
+    if (!element) {
+      throw new Error("Missing required page element: " + id);
+    }
+    return element;
+  }
+
+  function initializeElements() {
+    [
+      "welcomePanel",
+      "testPanel",
+      "resultPanel",
+      "errorPanel",
+      "errorMessage",
+      "candidateName",
+      "testAudioButton",
+      "startButton",
+      "audioStatus",
+      "candidateDisplay",
+      "answeredDisplay",
+      "timerDisplay",
+      "submitTopButton",
+      "progressBar",
+      "questionContainer",
+      "submitBottomButton",
+      "resultCandidate",
+      "scoreDisplay",
+      "resultSummary",
+      "topicStats",
+      "answerReview",
+      "printButton"
+    ].forEach((id) => {
+      elements[id] = getElement(id);
+    });
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[character]));
+  }
+
+  function normalize(value) {
+    return String(value ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/[.,!?;:]/g, "")
+      .replace(/\s+/g, " ");
+  }
+
+  function countWords(value) {
+    const normalized = normalize(value);
+    return normalized ? normalized.split(" ").length : 0;
+  }
+
+  function getAllQuestions() {
+    const questions = [];
+
+    testData.forEach((topic, topicIndex) => {
+      topic.questions.forEach((question, questionIndex) => {
+        questions.push({
+          ...question,
+          key: `topic_${topicIndex}_question_${questionIndex}`,
+          topicTitle: topic.title,
+          topicIndex,
+          questionIndex
+        });
+      });
+    });
+
+    return questions;
+  }
+
+  function saveProgress() {
+    const state = {
+      candidateName,
+      answers,
+      playCounts,
+      secondsLeft,
+      savedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.warn("Progress could not be saved:", error);
+    }
+  }
+
+  function clearProgress() {
+    try {
+      localStorage.removeItem(AUTOSAVE_KEY);
+    } catch (error) {
+      console.warn("Progress could not be cleared:", error);
+    }
+  }
+
+  function getAmericanVoice() {
+    if (!("speechSynthesis" in window)) return null;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    return (
+      voices.find((voice) => /^en-US/i.test(voice.lang)) ||
+      voices.find((voice) => /American|United States/i.test(voice.name)) ||
+      voices.find((voice) => /^en/i.test(voice.lang)) ||
+      null
+    );
+  }
+
+  function speak(text, rate = 0.86, onEnd = null) {
+    if (!("speechSynthesis" in window)) {
+      throw new Error("Speech playback is not supported by this browser.");
+    }
+
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = rate;
+    utterance.pitch = 1;
+
+    const voice = getAmericanVoice();
+    if (voice) utterance.voice = voice;
+
+    if (typeof onEnd === "function") {
+      utterance.onend = onEnd;
+      utterance.onerror = onEnd;
+    }
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function testAudio() {
+    elements.audioStatus.textContent = "Playing audio test...";
+
+    try {
+      speak(
+        "Hello. This is an American English audio test.",
+        0.88,
+        () => {
+          elements.audioStatus.textContent =
+            "Audio test completed. You can now start the test.";
+        }
+      );
+    } catch (error) {
+      elements.audioStatus.textContent = error.message;
+    }
+  }
+
+  function renderQuestions() {
+    let globalNumber = 0;
+
+    elements.questionContainer.innerHTML = testData
+      .map((topic, topicIndex) => {
+        const questionHtml = topic.questions
+          .map((question, questionIndex) => {
+            globalNumber += 1;
+            const key = `topic_${topicIndex}_question_${questionIndex}`;
+
+            return `
+              <div class="question">
+                <p class="questionText">
+                  Question ${globalNumber}. ${escapeHtml(question.sentence)}
+                </p>
+                <input
+                  id="${key}"
+                  class="answerInput"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Type exactly two words"
+                  data-answer-key="${key}"
+                >
+                <div id="feedback_${key}" class="muted"></div>
+              </div>
+            `;
+          })
+          .join("");
+
+        return `
+          <section class="topic">
+            <h2>Topic ${topicIndex + 1}. ${escapeHtml(topic.title)}</h2>
+            <div class="buttonRow noPrint">
+              <button
+                type="button"
+                class="audio playTopicButton"
+                data-topic-index="${topicIndex}"
+              >
+                Play Recording
+              </button>
+              <span id="playCount_${topicIndex}" class="muted">
+                Plays remaining: ${MAX_PLAYS}
+              </span>
+            </div>
+            ${questionHtml}
+          </section>
+        `;
+      })
+      .join("");
+
+    elements.questionContainer
+      .querySelectorAll("[data-answer-key]")
+      .forEach((input) => {
+        input.addEventListener("input", handleAnswerInput);
+      });
+
+    elements.questionContainer
+      .querySelectorAll(".playTopicButton")
+      .forEach((button) => {
+        button.addEventListener("click", () => {
+          const topicIndex = Number(button.dataset.topicIndex);
+          playTopic(topicIndex, button);
+        });
+      });
+  }
+
+  function handleAnswerInput(event) {
+    const input = event.currentTarget;
+    const key = input.dataset.answerKey;
+    const value = input.value.trim();
+
+    answers[key] = value;
+
+    const feedback = getElement("feedback_" + key);
+    const words = countWords(value);
+
+    if (!value) {
+      feedback.textContent = "";
+      feedback.className = "muted";
+    } else if (words === 2) {
+      feedback.textContent = "Two words entered";
+      feedback.className = "muted valid";
+    } else {
+      feedback.textContent = "Please enter exactly two words";
+      feedback.className = "muted invalid";
+    }
+
+    updateProgress();
+    saveProgress();
+  }
+
+  function playTopic(topicIndex, button) {
+    if (!testActive) return;
+
+    const used = playCounts[topicIndex] || 0;
+    if (used >= MAX_PLAYS) return;
+
+    const topic = testData[topicIndex];
+
+    try {
+      speak(topic.script);
+    } catch (error) {
+      showError(error);
+      return;
+    }
+
+    playCounts[topicIndex] = used + 1;
+
+    const remaining = MAX_PLAYS - playCounts[topicIndex];
+    getElement("playCount_" + topicIndex).textContent =
+      "Plays remaining: " + remaining;
+
+    if (remaining === 0) {
+      button.disabled = true;
+    }
+
+    saveProgress();
+  }
+
+  function updateProgress() {
+    const allQuestions = getAllQuestions();
+    const answered = allQuestions.filter((question) => {
+      return String(answers[question.key] || "").trim() !== "";
+    }).length;
+
+    elements.answeredDisplay.textContent =
+      `Answered ${answered} of ${allQuestions.length}`;
+
+    elements.progressBar.style.width =
+      `${(answered / allQuestions.length) * 100}%`;
+  }
+
+  function startTimer() {
+    stopTimer();
+
+    const tick = () => {
+      const minutes = Math.floor(secondsLeft / 60);
+      const seconds = secondsLeft % 60;
+
+      elements.timerDisplay.textContent =
+        `Time remaining ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+      if (secondsLeft <= 0) {
+        stopTimer();
+        submitTest(true);
+        return;
+      }
+
+      secondsLeft -= 1;
+
+      if (secondsLeft % 10 === 0) {
+        saveProgress();
+      }
+    };
+
+    tick();
+    timerId = window.setInterval(tick, 1000);
+  }
+
+  function stopTimer() {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function startTest() {
+    const enteredName = elements.candidateName.value.trim();
+
+    if (!enteredName) {
+      window.alert("Please enter your full name before starting the test.");
+      elements.candidateName.focus();
+      return;
+    }
+
+    candidateName = enteredName;
+    answers = {};
+    playCounts = {};
+    secondsLeft = TOTAL_SECONDS;
+    testActive = true;
+
+    clearProgress();
+
+    elements.candidateDisplay.textContent = "Candidate: " + candidateName;
+    elements.welcomePanel.classList.add("hidden");
+    elements.resultPanel.classList.add("hidden");
+    elements.testPanel.classList.remove("hidden");
+
+    renderQuestions();
+    updateProgress();
+    saveProgress();
+    startTimer();
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function calculateResult() {
+    const allQuestions = getAllQuestions();
+    let earned = 0;
+    let correctCount = 0;
+    const stats = {};
+
+    allQuestions.forEach((question) => {
+      const answer = answers[question.key] || "";
+      const isCorrect =
+        countWords(answer) === 2 &&
+        normalize(answer) === normalize(question.answer);
+
+      if (!stats[question.topicTitle]) {
+        stats[question.topicTitle] = {
+          correct: 0,
+          total: 0,
+          earned: 0,
+          points: 0
+        };
+      }
+
+      stats[question.topicTitle].total += 1;
+      stats[question.topicTitle].points += question.points;
+
+      if (isCorrect) {
+        earned += question.points;
+        correctCount += 1;
+        stats[question.topicTitle].correct += 1;
+        stats[question.topicTitle].earned += question.points;
+      }
+    });
+
+    return {
+      earned,
+      total: 100,
+      correctCount,
+      stats
+    };
+  }
+
+  function submitTest(automatic = false) {
+    if (!testActive) return;
+
+    const allQuestions = getAllQuestions();
+
+    if (!automatic) {
+      const unanswered = allQuestions.filter((question) => {
+        return !String(answers[question.key] || "").trim();
+      }).length;
+
+      const invalid = allQuestions.filter((question) => {
+        const answer = String(answers[question.key] || "").trim();
+        return answer && countWords(answer) !== 2;
+      }).length;
+
+      const messages = [];
+
+      if (unanswered > 0) {
+        messages.push(`You still have ${unanswered} unanswered questions.`);
+      }
+
+      if (invalid > 0) {
+        messages.push(
+          `${invalid} answers do not contain exactly two words.`
+        );
+      }
+
+      if (
+        messages.length > 0 &&
+        !window.confirm(messages.join(" ") + " Submit now?")
+      ) {
+        return;
+      }
+    }
+
+    testActive = false;
+    stopTimer();
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    const result = calculateResult();
+
+    clearProgress();
+
+    elements.testPanel.classList.add("hidden");
+    elements.resultPanel.classList.remove("hidden");
+
+    elements.resultCandidate.textContent =
+      "Candidate: " + candidateName;
+
+    elements.scoreDisplay.textContent =
+      `${result.earned} of ${result.total} points`;
+
+    let level = "More practice is needed";
+    if (result.earned >= 85) level = "Excellent";
+    else if (result.earned >= 70) level = "Good";
+    else if (result.earned >= 50) level = "Developing";
+
+    elements.resultSummary.innerHTML =
+      `<strong>${level}</strong><br>` +
+      `Correct answers: ${result.correctCount} of 30.`;
+
+    elements.topicStats.innerHTML = Object.entries(result.stats)
+      .map(([topic, stat]) => {
+        return `
+          <div class="stat">
+            <strong>${escapeHtml(topic)}</strong>
+            <span>${stat.correct} of ${stat.total}</span>
+            <span>${stat.earned} of ${stat.points} points</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    elements.answerReview.innerHTML = allQuestions
+      .map((question, index) => {
+        const answer = answers[question.key] || "No answer";
+        const isCorrect =
+          countWords(answer) === 2 &&
+          normalize(answer) === normalize(question.answer);
+
+        return `
+          <div class="review ${isCorrect ? "correct" : "incorrect"}">
+            <strong>
+              Question ${index + 1}. ${escapeHtml(question.sentence)}
+            </strong>
+            <div class="muted">
+              ${escapeHtml(question.topicTitle)} ·
+              ${isCorrect ? "Correct" : "Incorrect"}
+            </div>
+            <p><b>Your answer:</b> ${escapeHtml(answer)}</p>
+            <p><b>Correct answer:</b> ${escapeHtml(question.answer)}</p>
+          </div>
+        `;
+      })
+      .join("");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function showError(error) {
+    console.error(error);
+    elements.errorMessage.textContent =
+      "The app encountered an error: " + error.message;
+    elements.errorPanel.classList.remove("hidden");
+  }
+
+  function initializeApp() {
+    try {
+      initializeElements();
+
+      testData = JSON.parse(
+        getElement("testData").textContent
+      );
+
+      if (!Array.isArray(testData) || testData.length !== 5) {
+        throw new Error("The test data could not be loaded correctly.");
+      }
+
+      elements.testAudioButton.addEventListener("click", testAudio);
+      elements.startButton.addEventListener("click", startTest);
+      elements.submitTopButton.addEventListener(
+        "click",
+        () => submitTest(false)
+      );
+      elements.submitBottomButton.addEventListener(
+        "click",
+        () => submitTest(false)
+      );
+      elements.printButton.addEventListener(
+        "click",
+        () => window.print()
+      );
+
+      elements.candidateName.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          startTest();
+        }
+      });
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+      }
+
+      clearProgress();
+    } catch (error) {
+      try {
+        initializeElements();
+        showError(error);
+      } catch (secondaryError) {
+        document.body.innerHTML =
+          "<pre style='padding:20px;color:#c62828'>" +
+          escapeHtml(error.message) +
+          "</pre>";
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeApp);
+  } else {
+    initializeApp();
+  }
+})();
+</script>
+</body>
+</html>
